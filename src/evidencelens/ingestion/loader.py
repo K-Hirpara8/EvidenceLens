@@ -1,6 +1,7 @@
 from pathlib import Path
+from langchain_core.documents import Document
 
-def load_documents(path: Path) -> list[dict[str, str]]:
+def load_documents(path: Path) -> list[Document]:
 
     if not path.exists():
         raise FileNotFoundError(f"Path doesn't exist {path}")
@@ -8,20 +9,21 @@ def load_documents(path: Path) -> list[dict[str, str]]:
     if not path.is_dir():
         raise NotADirectoryError(f"Path is not directory. {path}")
 
-    documents = []
+    loaded_documents = []
     for file in sorted(path.glob("*.txt")):
-        file_name = file.name
         content = file.read_text(encoding="utf-8")
 
-        document = {
-            "filename": file_name,
-            "source": file.as_posix(),
-            "content": content,
-        }
+        document = Document(
+            page_content = content,
+            metadata = {
+                "filename": file.name,
+                "source": file.as_posix()
+            }
+        )
 
-        documents.append(document)
+        loaded_documents.append(document)
 
-    return documents
+    return loaded_documents
 
 if __name__ == "__main__":
 
@@ -30,7 +32,14 @@ if __name__ == "__main__":
 
     try:   
         load = load_documents(path)
-        print(len(load))
+
+        for doc in load:
+            print("Filename: ", doc.metadata["filename"])
+            print("Source: ", doc.metadata["source"])
+            print("Content: ")
+            print(doc.page_content)
+            print("-" * 60)
+
     except FileNotFoundError as ex:
         print(ex)
     except NotADirectoryError as ex:
