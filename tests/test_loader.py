@@ -1,4 +1,5 @@
 from evidencelens.ingestion.loader import load_documents
+from langchain_core.documents import Document
 import pytest
 
 def test_load(tmp_path):
@@ -7,9 +8,10 @@ def test_load(tmp_path):
 
     documents = load_documents(tmp_path)
     assert len(documents) == 1
-    assert documents[0]["filename"] == "sample.txt"
-    assert documents[0]["source"] == file_path.as_posix()
-    assert documents[0]["content"] == "This is test file for loader function."
+    assert documents[0].metadata["filename"] == "sample.txt"
+    assert documents[0].metadata["source"] == file_path.as_posix()
+    assert documents[0].page_content == "This is test file for loader function."
+    assert isinstance(documents[0], Document)
 
 
 def test_empty_directory(tmp_path):
@@ -40,7 +42,7 @@ def test_unsupported_files(tmp_path):
 
     documents = load_documents(tmp_path)
     assert len(documents) == 1
-    assert documents[0]["filename"] == "sample.txt"
+    assert documents[0].metadata["filename"] == "sample.txt"
 
 def test_documents_sorting(tmp_path):
     file_path = tmp_path / "c.txt"
@@ -54,6 +56,7 @@ def test_documents_sorting(tmp_path):
 
     documents = load_documents(tmp_path)
     assert len(documents) == 3
-    assert documents[0]["filename"] == "a.txt"
-    assert documents[1]["filename"] == "b.txt"
-    assert documents[2]["filename"] == "c.txt"
+    assert documents[0].metadata["filename"] == "a.txt"
+    assert documents[1].metadata["filename"] == "b.txt"
+    assert documents[2].metadata["filename"] == "c.txt"
+
